@@ -1,0 +1,48 @@
+name: Update memorial feed
+
+# Runs every day. UCDP publishes monthly; the Gaza report changes daily.
+# Each update is committed to this repository, which also keeps the
+# schedule alive (GitHub pauses schedules on repositories with no activity).
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: memorial-feed
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build feed from the latest UCDP releases
+        run: node --max-old-space-size=4096 build.mjs
+
+      - name: Keep the schedule alive if nothing changed for 40 days
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          if [ $((now - last)) -gt 3456000 ]; then date -u +%Y-%m-%dT%H:%MZ > heartbeat.txt; fi
+
+      - name: Commit and publish
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: Memorial feed update
+          commit_user_name: memorial-feed
+
+      - name: Ask jsDelivr to refresh its copy (harmless if it fails)
+        run: |
+          for f in manifest.json cemetery-data.json gaza-daily.json; do
+            curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/$f" || true
+          done
