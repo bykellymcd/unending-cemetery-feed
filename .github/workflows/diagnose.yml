@@ -1,0 +1,14 @@
+name: Check UCDP access
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Try each route to UCDP
+        run: |
+          for u in https://ucdp.uu.se/downloads/ https://ucdpapi.pcr.uu.se/api/gedevents/25.1?pagesize=1 https://www.uu.se/ https://data.techforpalestine.org/api/v2/summary.json; do
+            for v in -4 -6; do
+              echo "== $u $v"; curl $v -sS -o /dev/null -w '%{http_code} %{time_total}s\n' --connect-timeout 15 --max-time 30 "$u" || true
+            done
+          done
