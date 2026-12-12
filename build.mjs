@@ -29,7 +29,7 @@ async function get(url) {
   } catch (e) {
     if (/HTTP \d/.test(e.message)) throw e;
     console.warn('fetch failed for', url, '(' + (e.cause?.code || e.cause?.message || e.message) + '); trying curl');
-    return execFileSync('curl', ['-fsSL', '--retry', '3', '--max-time', '900', '-A', HEADERS['user-agent'], url], { maxBuffer: 1 << 30 });
+    return execFileSync('curl', ['-fsSL', '--connect-timeout', '20', '--retry', '1', '--max-time', '900', '-A', HEADERS['user-agent'], url], { maxBuffer: 1 << 30 });
   }
 }
 async function fetchText(url) { return LOCAL ? fs.readFileSync(localPath(url), 'utf8') : (await get(url)).toString('utf8'); }
@@ -215,7 +215,7 @@ try {
 } catch (e) {
   console.warn('UCDP update skipped, keeping previous records:', e.message);
 }
-if (!data) { console.error('No records available at all.'); process.exit(1); }
+if (!data) console.warn('No UCDP records available yet; publishing the Gaza report only.');
 const reports = await gazaReports();
 if (reports) {
   const prevSeries = readJSON('gaza-daily.json');
@@ -225,7 +225,7 @@ if (reports) {
 }
 const gaza = reports?.latest || prevMan?.gaza || null;
 const gazaSeries = fs.existsSync('gaza-daily.json') ? 'gaza-daily.json' : undefined;
-const manifest = { schema: SCHEMA, place: PLACE_RULE, version: data.built, coverage: data.coverage, data: 'cemetery-data.json', source: data.source, gaza, gaza_series: gazaSeries, gaza_end: readJSON('gaza-daily.json')?.end, checked: new Date().toISOString().slice(0, 10) };
+const manifest = { schema: SCHEMA, place: PLACE_RULE, version: data?.built || '', coverage: data?.coverage || null, data: data ? 'cemetery-data.json' : undefined, source: data?.source || '', gaza, gaza_series: gazaSeries, gaza_end: readJSON('gaza-daily.json')?.end, checked: new Date().toISOString().slice(0, 10) };
 const old = prevMan ? JSON.stringify({ ...prevMan, checked: '' }) : '', now = JSON.stringify({ ...manifest, checked: '' });
 if (changed || old !== now) { fs.writeFileSync('manifest.json', JSON.stringify(manifest, null, 1)); console.log('Manifest written.'); }
 else console.log('Manifest unchanged.');
