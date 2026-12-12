@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { createInflateRaw } from 'node:zlib';
 import { Readable } from 'node:stream';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const BASE = 'https://ucdp.uu.se/downloads/';
 const GAZA = 'https://data.techforpalestine.org/api/v2/casualties_daily.min.json';
@@ -19,14 +20,20 @@ const LOCAL = process.env.FEED_LOCAL_DIR || ''; // for testing: map URLs to file
 const HEADERS = { 'user-agent': 'unending-cemetery-feed (artwork data mirror; CC BY 4.0 attribution kept)' };
 
 function localPath(url) { return LOCAL + '/' + url.replace(/^https?:\/\//, '').replace(/[^\w.-]+/g, '_'); }
-async function fetchText(url) {
-  if (LOCAL) return fs.readFileSync(localPath(url), 'utf8');
-  const r = await fetch(url, { headers: HEADERS }); if (!r.ok) throw Error(url + ' → HTTP ' + r.status); return r.text();
+// Node's built-in fetch first; if the connection fails (for example a server that does not send
+// its full certificate chain), fall back to curl, which the GitHub runner provides.
+async function get(url) {
+  try {
+    const r = await fetch(url, { headers: HEADERS }); if (!r.ok) throw Error(url + ' → HTTP ' + r.status);
+    return Buffer.from(await r.arrayBuffer());
+  } catch (e) {
+    if (/HTTP \d/.test(e.message)) throw e;
+    console.warn('fetch failed for', url, '(' + (e.cause?.code || e.cause?.message || e.message) + '); trying curl');
+    return execFileSync('curl', ['-fsSL', '--retry', '3', '--max-time', '900', '-A', HEADERS['user-agent'], url], { maxBuffer: 1 << 30 });
+  }
 }
-async function fetchBuffer(url) {
-  if (LOCAL) return fs.readFileSync(localPath(url));
-  const r = await fetch(url, { headers: HEADERS }); if (!r.ok) throw Error(url + ' → HTTP ' + r.status); return Buffer.from(await r.arrayBuffer());
-}
+async function fetchText(url) { return LOCAL ? fs.readFileSync(localPath(url), 'utf8') : (await get(url)).toString('utf8'); }
+async function fetchBuffer(url) { return LOCAL ? fs.readFileSync(localPath(url)) : get(url); }
 
 // ---------- discover releases ----------
 function links(html) {
