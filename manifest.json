@@ -5,11 +5,11 @@
  "coverage": null,
  "source": "",
  "gaza": {
-  "report_date": "2026-12-17",
-  "killed_cum": 74908,
+  "report_date": "2026-12-19",
+  "killed_cum": 74933,
   "report_source": "mohtel"
  },
  "gaza_series": "gaza-daily.json",
- "gaza_end": "2026-12-17",
- "checked": "2026-12-18"
+ "gaza_end": "2026-12-19",
+ "checked": "2026-12-20"
 }
