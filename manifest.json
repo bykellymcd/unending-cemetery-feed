@@ -1,15 +1,19 @@
 {
  "schema": "unending-cemetery/4",
  "place": "palestine-by-region-2",
- "version": "",
- "coverage": null,
- "source": "",
+ "version": "2026-12-22T05:00:45.022Z",
+ "coverage": {
+  "from": "1989-01",
+  "to": "2026-11"
+ },
+ "data": "cemetery-data.json",
+ "source": "UCDP GED 26.1 (1989–2025) + UCDP Candidate releases (2026)",
  "gaza": {
-  "report_date": "2026-12-20",
-  "killed_cum": 74944,
+  "report_date": "2026-12-21",
+  "killed_cum": 74947,
   "report_source": "mohtel"
  },
  "gaza_series": "gaza-daily.json",
- "gaza_end": "2026-12-20",
- "checked": "2026-12-21"
+ "gaza_end": "2026-12-21",
+ "checked": "2026-12-22"
 }
