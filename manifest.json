@@ -9,11 +9,11 @@
  "data": "cemetery-data.json",
  "source": "UCDP GED 26.1 (1989–2025) + UCDP Candidate releases (2026)",
  "gaza": {
-  "report_date": "2026-12-21",
-  "killed_cum": 74947,
+  "report_date": "2026-12-22",
+  "killed_cum": 74956,
   "report_source": "mohtel"
  },
  "gaza_series": "gaza-daily.json",
- "gaza_end": "2026-12-21",
- "checked": "2026-12-22"
+ "gaza_end": "2026-12-22",
+ "checked": "2026-12-23"
 }
